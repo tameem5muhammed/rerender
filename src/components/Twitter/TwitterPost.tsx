@@ -13,7 +13,7 @@ const defaultOptions: PostDisplayOptions = {
   showFooter: true,
 };
 
-export default function TwitterPostCard({ 
+export default function TwitterPost({ 
   post, 
   options = defaultOptions 
 }: { 

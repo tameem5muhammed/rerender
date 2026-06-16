@@ -1,10 +1,10 @@
-import Playground from "@/components/Playground";
+import TwitterPostControls from "@/components/Twitter/TwitterPostControls";
 
 export default function Home() {
 
   return (
  
-      <Playground />
+      <TwitterPostControls />
       
   );
 }
