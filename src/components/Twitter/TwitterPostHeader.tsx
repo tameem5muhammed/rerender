@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { TwitterPostProps } from "../../types/TwitterPost";
 import Image from "next/image";
+import { Img, staticFile } from "remotion";
+import { TwitterPostProps } from "../../types/TwitterPost";
 import { UserIcon, CheckBadgeIcon } from "@heroicons/react/24/solid";
 import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
 
 type HeaderProps = Pick<TwitterPostProps, "name" | "username" | "avatarUrl" | "isVerified"> & {
   showProfilePhoto: boolean;
   showFollowButton: boolean;
+  isRemotion?: boolean;
 };
 
 export default function TwitterPostHeader({
@@ -18,6 +20,7 @@ export default function TwitterPostHeader({
   isVerified,
   showProfilePhoto,
   showFollowButton,
+  isRemotion
 }: HeaderProps) {
   const [isFollowing, setIsFollowing] = useState(false);
 
@@ -33,13 +36,21 @@ export default function TwitterPostHeader({
       {/* Conditionally render the Avatar Section */}
       {showProfilePhoto && (
         avatarUrl ? (
-          <Image
-            src={avatarUrl}
-            alt={name}
-            width={48}
-            height={48}
-            className="w-12 h-12 rounded-full object-cover shrink-0"
-          />
+          isRemotion ? (
+            <Img
+              src={staticFile(avatarUrl.startsWith("/") ? avatarUrl.substring(1) : avatarUrl)}
+              alt={name}
+              className="w-12 h-12 rounded-full object-cover shrink-0"
+            />
+          ) : (
+            <Image
+              src={avatarUrl}
+              alt={name}
+              width={48}
+              height={48}
+              className="w-12 h-12 rounded-full object-cover shrink-0"
+            />
+          )
         ) : (
           <div className="w-12 h-12 rounded-full bg-twitter-border flex items-end justify-center overflow-hidden shrink-0">
             <UserIcon className="w-11 h-11 text-twitter-muted translate-y-1.5" />
@@ -50,7 +61,6 @@ export default function TwitterPostHeader({
       {/* Name and Username Section */}
       <div className="flex flex-col">
         <div className="flex items-center space-x-1">
-          {/* FIX: Removed 'truncate' and added 'whitespace-nowrap' to stop the "..." truncation */}
           <h3 className="font-bold text-twitter-text text-[15px] hover:underline cursor-pointer whitespace-nowrap">{name}</h3>
           {isVerified && (
             <CheckBadgeIcon className="w-[18px] h-[18px] text-[#1D9BF0] shrink-0" />
@@ -62,7 +72,6 @@ export default function TwitterPostHeader({
       {/* Action Section */}
       <div className="ml-auto flex items-center space-x-0">
         
-        {/* Conditionally render the Follow Button */}
         {showFollowButton && (
           <button 
             onClick={handleFollowClick}

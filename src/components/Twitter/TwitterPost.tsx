@@ -15,15 +15,15 @@ const defaultOptions: PostDisplayOptions = {
 
 export default function TwitterPost({ 
   post, 
-  options = defaultOptions 
+  options = defaultOptions,
+  isRemotion = false // Defaults to false for the browser preview
 }: { 
   post: TwitterPostProps, 
-  options?: PostDisplayOptions 
+  options?: PostDisplayOptions,
+  isRemotion?: boolean 
 }) {
   return (
-    <article
-      className={`w-full h-full max-h-full flex flex-col overflow-y-auto pt-4.5 font-chirp hover:bg-[var(--hover-bg)] overflow-hidden pt-0.5 pb-2`}
-    >
+    <article className={`w-full h-full max-h-full flex flex-col overflow-y-auto font-chirp hover:bg-[var(--hover-bg)] overflow-hidden pt-0.5 pb-2`}>
       <div className="w-full h-full p-4 flex flex-col min-h-0">
         
         <div className="flex-shrink-0">
@@ -34,16 +34,19 @@ export default function TwitterPost({
             isVerified={post.isVerified}
             showProfilePhoto={options.showProfilePhoto}
             showFollowButton={options.showFollowButton}
+            isRemotion={isRemotion} // <--- ADD THIS LINE
           />
           <TwitterPostContent text={post.content} />
         </div>
 
         <div className="w-full flex-1 flex flex-col min-h-0 overflow-hidden my-2">
+          {/* Pass the flag down */}
           <TwitterPostMedia
             type={post.mediaType}
             url={post.mediaUrl}
             urls={post.mediaUrls}
             poster={post.posterUrl}
+            isRemotion={isRemotion}
           />
         </div>
 
