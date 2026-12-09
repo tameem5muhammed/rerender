@@ -8,7 +8,7 @@ import AspectRatioFrame from "@/components/Twitter/TwitterPostDimensions";
 import TwitterPost from "@/components/Twitter/TwitterPost";
 import { BrowserMedia } from "@/components/Twitter/BrowserMedia";
 import { ASPECT_RATIOS, FPS, MAX_DURATION_SECONDS, type AspectRatio } from "@/lib/aspect";
-import { DEFAULT_OPTIONS, DEFAULT_POST } from "@/lib/post";
+import { DEFAULT_OPTIONS, DEFAULT_POST, exportFilename, quoteAsPost } from "@/lib/post";
 import {
   THEME_LABELS,
   THEME_NAMES,
@@ -18,7 +18,7 @@ import {
   setStoredTheme,
   subscribeTheme,
 } from "@/lib/theme";
-import type { PostDisplayOptions, TwitterPostProps } from "@/types/TwitterPost";
+import type { PostDisplayOptions, QuotedPost, TwitterPostProps } from "@/types/TwitterPost";
 
 const MAX_IMAGES = 4;
 
@@ -44,6 +44,21 @@ async function uploadFile(file: File): Promise<UploadResult> {
     throw new Error(data.error ?? "Upload failed.");
   }
   return { url: data.url, kind: data.kind };
+}
+
+function quotePreview(quote: QuotedPost | undefined) {
+  if (!quote) return undefined;
+  if (quote.previewUrl) {
+    return (
+      <div className="overflow-hidden rounded-2xl">
+        <img src={quote.previewUrl} alt="" className="max-h-72 w-full object-cover" />
+      </div>
+    );
+  }
+  if (quote.mediaType === "image" || quote.mediaUrl) {
+    return <BrowserMedia post={quoteAsPost(quote)} layout="card" />;
+  }
+  return undefined;
 }
 
 function download(url: string, filename: string) {
@@ -114,9 +129,6 @@ export function Studio() {
           Math.max(1, Math.ceil(meta.durationInSeconds * FPS)),
         );
         setVideoFrames(frames);
-        if (meta.durationInSeconds > MAX_DURATION_SECONDS) {
-          setError(`Videos longer than ${MAX_DURATION_SECONDS} seconds are trimmed on export.`);
-        }
       })
       .catch(() => {
         if (cancelled) return;
@@ -133,7 +145,7 @@ export function Studio() {
   };
 
   const loadPost = async () => {
-    if (working) return;
+    if (working || link.trim() === "") return;
     setBusy("Loading post…");
     setError(null);
     setNotice(null);
@@ -175,13 +187,13 @@ export function Studio() {
         height,
         backgroundColor: getComputedStyle(node).backgroundColor,
       });
-      download(dataUrl, `rerender-${ratio.replace(":", "x")}.png`);
+      download(dataUrl, exportFilename(post, ratio, "png"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save the image.");
     } finally {
       setExportState(null);
     }
-  }, [ratio, working]);
+  }, [post, ratio, working]);
 
   const exportMp4 = async () => {
     if (working) return;
@@ -241,7 +253,7 @@ export function Studio() {
       }
 
       if (!downloadUrl) throw new Error("The video render finished without a file.");
-      download(downloadUrl, `rerender-${ratio.replace(":", "x")}.mp4`);
+      download(downloadUrl, exportFilename(post, ratio, "mp4"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Video render failed.");
     } finally {
@@ -360,6 +372,7 @@ export function Studio() {
               className="flex flex-col gap-3"
               onSubmit={(event) => {
                 event.preventDefault();
+                if (working || link.trim() === "") return;
                 void loadPost();
               }}
             >
@@ -374,8 +387,10 @@ export function Studio() {
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  disabled={working || link.trim() === ""}
-                  className="min-w-0 flex-1 rounded-full bg-twitter-text px-4 py-2.5 text-[14px] font-bold text-twitter-bg disabled:opacity-50"
+                  aria-disabled={working || link.trim() === ""}
+                  className={`min-w-0 flex-1 rounded-full bg-twitter-text px-4 py-2.5 text-[14px] font-bold text-twitter-bg ${
+                    working || link.trim() === "" ? "pointer-events-none opacity-50" : ""
+                  }`}
                 >
                   Load post
                 </button>
@@ -471,6 +486,21 @@ export function Studio() {
                   onChange={(event) => update({ content: event.target.value })}
                 />
               </Field>
+              {post.quote && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-twitter-border px-3 py-2">
+                  <p className="min-w-0 truncate text-sm">
+                    <span className="font-bold">Quote</span>{" "}
+                    <span className="text-twitter-muted">@{post.quote.username}</span>
+                  </p>
+                  <button
+                    type="button"
+                    className="shrink-0 text-sm font-bold text-[#1D9BF0]"
+                    onClick={() => update({ quote: undefined })}
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Time">
                   <input
@@ -700,6 +730,12 @@ export function Studio() {
                     <img src={post.avatarUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
                   ) : undefined
                 }
+                quotePhoto={
+                  post.quote?.avatarUrl ? (
+                    <img src={post.quote.avatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" />
+                  ) : undefined
+                }
+                quoteMedia={quotePreview(post.quote)}
               >
                 <BrowserMedia post={post} />
               </TwitterPost>

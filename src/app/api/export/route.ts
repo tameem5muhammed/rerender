@@ -49,6 +49,25 @@ const postSchema = z
     bookmarks: optionalText(16),
     isVerified: z.boolean().optional(),
     isFollowing: z.boolean().optional(),
+    quote: z
+      .object({
+        name: z.string().trim().min(1).max(50),
+        username: z
+          .string()
+          .trim()
+          .min(1)
+          .max(15)
+          .regex(/^[\w]+$/, "Username can use letters, numbers, and underscores."),
+        avatarUrl: uploadPath.optional(),
+        content: z.string().max(2000),
+        mediaType: z.enum(["image", "video"]).nullable(),
+        mediaUrl: uploadPath.optional(),
+        mediaUrls: z.array(uploadPath).max(4).optional(),
+        previewUrl: uploadPath.optional(),
+        time: optionalText(32),
+        isVerified: z.boolean().optional(),
+      })
+      .optional(),
   })
   .superRefine((post, ctx) => {
     if (post.mediaType === "video" && !post.mediaUrl) {
@@ -57,7 +76,13 @@ const postSchema = z
     if (post.mediaType === "image" && !post.mediaUrls?.length) {
       ctx.addIssue({ code: "custom", message: "Add an image before exporting.", path: ["mediaUrls"] });
     }
-    if (!post.mediaType && !post.content.trim()) {
+    if (post.quote?.mediaType === "video" && !post.quote.mediaUrl && !post.quote.previewUrl) {
+      ctx.addIssue({ code: "custom", message: "The quoted video is missing.", path: ["quote"] });
+    }
+    if (post.quote?.mediaType === "image" && !post.quote.mediaUrls?.length) {
+      ctx.addIssue({ code: "custom", message: "The quoted image is missing.", path: ["quote"] });
+    }
+    if (!post.mediaType && !post.content.trim() && !post.quote) {
       ctx.addIssue({ code: "custom", message: "Add text or media before exporting.", path: ["content"] });
     }
   });

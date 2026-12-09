@@ -6,6 +6,19 @@ export interface PostDisplayOptions {
   showFooter: boolean;
 }
 
+export interface QuotedPost {
+  name: string;
+  username: string;
+  avatarUrl?: string;
+  content: string;
+  mediaType: "video" | "image" | null;
+  mediaUrl?: string;
+  mediaUrls?: string[];
+  previewUrl?: string;
+  time?: string;
+  isVerified?: boolean;
+}
+
 export interface TwitterPostProps {
   name: string;
   username: string;
@@ -23,4 +36,5 @@ export interface TwitterPostProps {
   bookmarks?: string;
   isVerified?: boolean;
   isFollowing?: boolean;
+  quote?: QuotedPost;
 }

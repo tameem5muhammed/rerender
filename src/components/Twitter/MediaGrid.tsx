@@ -20,14 +20,24 @@ export function MediaGrid({
   post,
   Picture,
   Film,
+  layout = "fill",
 }: {
   post: TwitterPostProps;
   Picture: ComponentType<PictureProps>;
   Film: ComponentType<FilmProps>;
+  layout?: "fill" | "card";
 }) {
+  const card = layout === "card";
+
   if (post.mediaType === "video" && post.mediaUrl) {
     return (
-      <div className="flex h-full min-h-0 flex-1 overflow-hidden rounded-2xl border border-twitter-border bg-black">
+      <div
+        className={
+          card
+            ? "aspect-video overflow-hidden rounded-2xl bg-black"
+            : "flex h-full min-h-0 flex-1 overflow-hidden rounded-2xl border border-twitter-border bg-black"
+        }
+      >
         <Film src={post.mediaUrl} />
       </div>
     );
@@ -40,13 +50,25 @@ export function MediaGrid({
 
   if (urls.length === 1) {
     return (
-      <div className="relative h-full min-h-0 overflow-hidden rounded-2xl border border-twitter-border bg-black">
-        <Picture src={urls[0]} alt="" className="h-full w-full object-contain" />
+      <div
+        className={
+          card
+            ? "overflow-hidden rounded-2xl bg-black"
+            : "relative h-full min-h-0 overflow-hidden rounded-2xl border border-twitter-border bg-black"
+        }
+      >
+        <Picture
+          src={urls[0]}
+          alt=""
+          className={card ? "max-h-72 w-full object-cover" : "h-full w-full object-contain"}
+        />
       </div>
     );
   }
 
-  const frame = "grid h-full min-h-0 gap-0.5 overflow-hidden rounded-2xl border border-twitter-border bg-black";
+  const frame = card
+    ? "grid h-56 min-h-0 gap-0.5 overflow-hidden rounded-2xl bg-black"
+    : "grid h-full min-h-0 gap-0.5 overflow-hidden rounded-2xl border border-twitter-border bg-black";
 
   if (urls.length === 2) {
     return (

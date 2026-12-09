@@ -7,4 +7,6 @@
   --color-twitter-border: var(--border-color);
   --color-twitter-muted: var(--text-muted);
   --color-twitter-hover: var(--hover-bg);
+  --color-twitter-follow: var(--follow-bg);
+  --color-twitter-on-follow: var(--follow-text);
 }

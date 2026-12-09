@@ -20,6 +20,8 @@ type Palette = {
   border: string;
   muted: string;
   hover: string;
+  follow: string;
+  onFollow: string;
 };
 
 export const THEMES: Record<ThemeName, Palette> = {
@@ -29,6 +31,8 @@ export const THEMES: Record<ThemeName, Palette> = {
     border: "#eff3f4",
     muted: "#536471",
     hover: "#f7f9f9",
+    follow: "#0f1419",
+    onFollow: "#ffffff",
   },
   dim: {
     bg: "#15202b",
@@ -36,6 +40,8 @@ export const THEMES: Record<ThemeName, Palette> = {
     border: "#38444d",
     muted: "#8b98a5",
     hover: "#1e2b38",
+    follow: "#ffffff",
+    onFollow: "#0f1419",
   },
   dark: {
     bg: "#000000",
@@ -43,6 +49,8 @@ export const THEMES: Record<ThemeName, Palette> = {
     border: "#2f3336",
     muted: "#71767b",
     hover: "#080808",
+    follow: "#ffffff",
+    onFollow: "#0f1419",
   },
 };
 
@@ -54,7 +62,7 @@ export function themeCss() {
   return (Object.entries(THEMES) as [ThemeName, Palette][])
     .map(([name, palette]) => {
       const selector = name === "light" ? `:root, [data-theme="light"]` : `[data-theme="${name}"]`;
-      return `${selector}{--bg-color:${palette.bg};--text-color:${palette.text};--border-color:${palette.border};--text-muted:${palette.muted};--hover-bg:${palette.hover}}`;
+      return `${selector}{--bg-color:${palette.bg};--text-color:${palette.text};--border-color:${palette.border};--text-muted:${palette.muted};--hover-bg:${palette.hover};--follow-bg:${palette.follow};--follow-text:${palette.onFollow}}`;
     })
     .join("");
 }
@@ -74,6 +82,10 @@ export function remotionThemeStyle(theme: ThemeName): CSSProperties {
     "--color-twitter-border": palette.border,
     "--color-twitter-muted": palette.muted,
     "--color-twitter-hover": palette.hover,
+    "--follow-bg": palette.follow,
+    "--follow-text": palette.onFollow,
+    "--color-twitter-follow": palette.follow,
+    "--color-twitter-on-follow": palette.onFollow,
   } as CSSProperties;
 }
 

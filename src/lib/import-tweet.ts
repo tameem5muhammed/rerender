@@ -1,4 +1,4 @@
-import type { TwitterPostProps } from "@/types/TwitterPost";
+import type { QuotedPost, TwitterPostProps } from "@/types/TwitterPost";
 import { tweetIdFromLink } from "@/lib/tweet-link";
 import { MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, saveUpload } from "@/lib/uploads";
 
@@ -8,6 +8,7 @@ const MAX_VIDEO_BITRATE = 2_500_000;
 type MediaFile = {
   type?: string;
   url?: string;
+  thumbnail_url?: string;
   formats?: { url?: string; container?: string; bitrate?: number | null }[];
 };
 
@@ -30,6 +31,7 @@ type RemoteTweet = {
     videos?: MediaFile[];
     all?: MediaFile[];
   } | null;
+  quote?: RemoteTweet | null;
 };
 
 export async function importTweet(link: string): Promise<{ post: TwitterPostProps; notice?: string }> {
@@ -98,12 +100,7 @@ async function mapTweet(tweet: RemoteTweet): Promise<{ post: TwitterPostProps; n
     avatarUrl,
     content,
     mediaType: null,
-    timestamp: created
-      ? created.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
-      : undefined,
-    date: created
-      ? created.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-      : undefined,
+    ...formatPostTime(created),
     views: formatCount(tweet.views),
     replies: formatCount(tweet.replies),
     retweets: formatCount(tweet.retweets),
@@ -112,6 +109,16 @@ async function mapTweet(tweet: RemoteTweet): Promise<{ post: TwitterPostProps; n
     isVerified: Boolean(tweet.author?.verification?.verified),
     isFollowing: false,
   };
+
+  if (tweet.quote) {
+    const quoted = await mapQuote(tweet.quote);
+    if (quoted) {
+      post.quote = quoted.quote;
+      content = content.replace(/\s*https?:\/\/t\.co\/[\w]+\s*$/i, "").trimEnd();
+      post.content = content;
+      if (quoted.mediaFailed) notice = "The quoted media could not be saved.";
+    }
+  }
 
   if (videos[0]) {
     const source = await saveVideo(videos[0]);
@@ -133,6 +140,76 @@ async function mapTweet(tweet: RemoteTweet): Promise<{ post: TwitterPostProps; n
   }
 
   return { post, notice };
+}
+
+async function mapQuote(tweet: RemoteTweet): Promise<{ quote: QuotedPost; mediaFailed?: boolean } | undefined> {
+  const name = (tweet.author?.name ?? "").trim().slice(0, 50);
+  const username = (tweet.author?.screen_name ?? "").replace(/[^\w]/g, "").slice(0, 15);
+  if (!name || !username) return undefined;
+
+  let content = (tweet.text ?? "").replace(/\s+$/g, "");
+  if (content.length > 2000) content = `${content.slice(0, 1999).trimEnd()}…`;
+
+  const quote: QuotedPost = {
+    name,
+    username,
+    content,
+    mediaType: null,
+    time: relativeLabel(tweet.created_timestamp ? new Date(tweet.created_timestamp * 1000) : undefined),
+    isVerified: Boolean(tweet.author?.verification?.verified),
+  };
+
+  let mediaFailed = false;
+  try {
+    if (tweet.author?.avatar_url) quote.avatarUrl = await saveRemote(tweet.author.avatar_url, ".jpg");
+
+    const videos = tweet.media?.videos ?? tweet.media?.all?.filter((item) => item.type === "video") ?? [];
+    const photos = (tweet.media?.photos ?? tweet.media?.all?.filter((item) => item.type === "photo") ?? []).slice(0, 4);
+
+    if (videos[0]?.thumbnail_url) {
+      quote.mediaType = "video";
+      quote.previewUrl = await saveRemote(videos[0].thumbnail_url, ".jpg");
+    } else if (videos[0]) {
+      const source = await saveVideo(videos[0]);
+      if (source) {
+        quote.mediaType = "video";
+        quote.mediaUrl = source;
+      }
+    } else if (photos.length > 0) {
+      const saved: string[] = [];
+      for (const photo of photos) {
+        if (!photo.url) continue;
+        saved.push(await saveRemote(photo.url, ".jpg"));
+      }
+      if (saved.length > 0) {
+        quote.mediaType = "image";
+        quote.mediaUrls = saved;
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof Error) || !/could not be saved|larger than 80|download the post media/i.test(error.message)) {
+      throw error;
+    }
+    mediaFailed = true;
+    quote.mediaType = null;
+    quote.previewUrl = undefined;
+    quote.mediaUrl = undefined;
+    quote.mediaUrls = undefined;
+  }
+
+  return { quote, mediaFailed };
+}
+
+function relativeLabel(date: Date | undefined) {
+  if (!date) return undefined;
+  const elapsed = Date.now() - date.getTime();
+  const minute = 60_000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  if (elapsed < hour) return `${Math.max(1, Math.round(elapsed / minute))}m`;
+  if (elapsed < day) return `${Math.max(1, Math.round(elapsed / hour))}h`;
+  if (elapsed < 7 * day) return `${Math.max(1, Math.round(elapsed / day))}d`;
+  return formatPostTime(date).date;
 }
 
 function videoSources(video: MediaFile) {
@@ -159,6 +236,18 @@ async function saveVideo(video: MediaFile) {
   }
   if (last instanceof Error) throw last;
   return undefined;
+}
+
+function formatPostTime(date: Date | undefined) {
+  if (!date) return {};
+  const timestamp = date
+    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    .replace(/\s*AM$/i, " am")
+    .replace(/\s*PM$/i, " pm");
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = date.toLocaleDateString("en-US", { month: "short" });
+  const year = String(date.getFullYear()).slice(-2);
+  return { timestamp, date: `${day} ${month} ${year}` };
 }
 
 function formatCount(value: number | null | undefined) {

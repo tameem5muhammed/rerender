@@ -19,6 +19,6 @@ function HtmlFilm({ src }: FilmProps) {
   );
 }
 
-export function BrowserMedia({ post }: { post: TwitterPostProps }) {
-  return <MediaGrid post={post} Picture={HtmlPicture} Film={HtmlFilm} />;
+export function BrowserMedia({ post, layout = "fill" }: { post: TwitterPostProps; layout?: "fill" | "card" }) {
+  return <MediaGrid post={post} Picture={HtmlPicture} Film={HtmlFilm} layout={layout} />;
 }
