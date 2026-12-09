@@ -19,6 +19,8 @@ export interface QuotedPost {
   isVerified?: boolean;
 }
 
+export type EngagementAction = "replied" | "reposted" | "liked" | "bookmarked" | "shared";
+
 export interface TwitterPostProps {
   name: string;
   username: string;
@@ -36,5 +38,10 @@ export interface TwitterPostProps {
   bookmarks?: string;
   isVerified?: boolean;
   isFollowing?: boolean;
+  replied?: boolean;
+  reposted?: boolean;
+  liked?: boolean;
+  bookmarked?: boolean;
+  shared?: boolean;
   quote?: QuotedPost;
 }

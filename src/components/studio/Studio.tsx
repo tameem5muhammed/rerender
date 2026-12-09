@@ -8,7 +8,7 @@ import AspectRatioFrame from "@/components/Twitter/TwitterPostDimensions";
 import TwitterPost from "@/components/Twitter/TwitterPost";
 import { BrowserMedia } from "@/components/Twitter/BrowserMedia";
 import { ASPECT_RATIOS, FPS, MAX_DURATION_SECONDS, type AspectRatio } from "@/lib/aspect";
-import { DEFAULT_OPTIONS, DEFAULT_POST, exportFilename, quoteAsPost } from "@/lib/post";
+import { DEFAULT_OPTIONS, DEFAULT_POST, exportFilename, quoteAsPost, toggleEngagement } from "@/lib/post";
 import {
   THEME_LABELS,
   THEME_NAMES,
@@ -18,7 +18,7 @@ import {
   setStoredTheme,
   subscribeTheme,
 } from "@/lib/theme";
-import type { PostDisplayOptions, QuotedPost, TwitterPostProps } from "@/types/TwitterPost";
+import type { EngagementAction, PostDisplayOptions, QuotedPost, TwitterPostProps } from "@/types/TwitterPost";
 
 const MAX_IMAGES = 4;
 
@@ -142,6 +142,14 @@ export function Studio() {
 
   const update = (patch: Partial<TwitterPostProps>) => {
     setPost((current) => ({ ...current, ...patch }));
+  };
+
+  const toggleFollow = () => {
+    setPost((current) => ({ ...current, isFollowing: !current.isFollowing }));
+  };
+
+  const toggleAction = (action: EngagementAction) => {
+    setPost((current) => toggleEngagement(current, action));
   };
 
   const loadPost = async () => {
@@ -736,6 +744,8 @@ export function Studio() {
                   ) : undefined
                 }
                 quoteMedia={quotePreview(post.quote)}
+                onFollow={toggleFollow}
+                onToggle={toggleAction}
               >
                 <BrowserMedia post={post} />
               </TwitterPost>

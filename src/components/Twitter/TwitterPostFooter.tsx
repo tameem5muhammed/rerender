@@ -1,4 +1,4 @@
-import type { TwitterPostProps } from "@/types/TwitterPost";
+import type { EngagementAction, TwitterPostProps } from "@/types/TwitterPost";
 
 const ICONS = {
   reply:
@@ -20,28 +20,76 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-function Action({ d, count }: { d: string; count?: string }) {
+const FILLED = {
+  like: "M20.884 13.19c-1.351 2.48-4.001 5.12-8.379 7.67l-.505.3-.504-.3c-4.379-2.55-7.028-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.43-1.45 3.148-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z",
+  bookmark: "M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5z",
+} as const;
+
+const ACTIONS: {
+  action: EngagementAction;
+  label: string;
+  d: string;
+  filled?: string;
+  color: string;
+  count?: "replies" | "retweets" | "likes" | "bookmarks";
+}[] = [
+  { action: "replied", label: "Reply", d: ICONS.reply, color: "#1d9bf0", count: "replies" },
+  { action: "reposted", label: "Repost", d: ICONS.repost, color: "#00ba7c", count: "retweets" },
+  { action: "liked", label: "Like", d: ICONS.like, filled: FILLED.like, color: "#f91880", count: "likes" },
+  { action: "bookmarked", label: "Bookmark", d: ICONS.bookmark, filled: FILLED.bookmark, color: "#1d9bf0", count: "bookmarks" },
+  { action: "shared", label: "Share", d: ICONS.share, color: "#1d9bf0" },
+];
+
+function Action({
+  label,
+  d,
+  count,
+  active,
+  color,
+  onClick,
+}: {
+  label: string;
+  d: string;
+  count?: string;
+  active: boolean;
+  color: string;
+  onClick?: () => void;
+}) {
   return (
-    <div className="flex min-w-0 items-center gap-1 text-twitter-muted">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={label}
+      className="flex min-w-0 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-[inherit] text-twitter-muted select-none"
+      style={active ? { color } : undefined}
+    >
       <Icon d={d} />
       {count ? <span className="text-[15px] leading-5 tabular-nums">{count}</span> : null}
-    </div>
+    </button>
   );
 }
 
 export function TwitterPostFooter({
-  replies,
-  retweets,
-  likes,
-  bookmarks,
-}: Pick<TwitterPostProps, "replies" | "retweets" | "likes" | "bookmarks">) {
+  post,
+  onToggle,
+}: {
+  post: Pick<TwitterPostProps, "replies" | "retweets" | "likes" | "bookmarks" | EngagementAction>;
+  onToggle?: (action: EngagementAction) => void;
+}) {
   return (
     <div className="flex items-center justify-between pt-2 text-twitter-muted">
-      <Action d={ICONS.reply} count={replies} />
-      <Action d={ICONS.repost} count={retweets} />
-      <Action d={ICONS.like} count={likes} />
-      <Action d={ICONS.bookmark} count={bookmarks} />
-      <Action d={ICONS.share} />
+      {ACTIONS.map((item) => (
+        <Action
+          key={item.action}
+          label={item.label}
+          d={post[item.action] && item.filled ? item.filled : item.d}
+          count={item.count ? post[item.count] : undefined}
+          active={Boolean(post[item.action])}
+          color={item.color}
+          onClick={onToggle ? () => onToggle(item.action) : undefined}
+        />
+      ))}
     </div>
   );
 }

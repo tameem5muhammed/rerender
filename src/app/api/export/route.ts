@@ -49,6 +49,11 @@ const postSchema = z
     bookmarks: optionalText(16),
     isVerified: z.boolean().optional(),
     isFollowing: z.boolean().optional(),
+    replied: z.boolean().optional(),
+    reposted: z.boolean().optional(),
+    liked: z.boolean().optional(),
+    bookmarked: z.boolean().optional(),
+    shared: z.boolean().optional(),
     quote: z
       .object({
         name: z.string().trim().min(1).max(50),

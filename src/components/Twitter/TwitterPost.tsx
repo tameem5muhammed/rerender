@@ -4,7 +4,7 @@ import { TwitterPostContent } from "./TwitterPostContent";
 import { TwitterPostMetadata } from "./TwitterPostMetadata";
 import { TwitterPostFooter } from "./TwitterPostFooter";
 import { hasMedia } from "@/lib/post";
-import type { PostDisplayOptions, TwitterPostProps } from "@/types/TwitterPost";
+import type { EngagementAction, PostDisplayOptions, TwitterPostProps } from "@/types/TwitterPost";
 import { QuoteCard } from "./QuoteCard";
 
 export default function TwitterPost({
@@ -13,6 +13,8 @@ export default function TwitterPost({
   photo,
   quotePhoto,
   quoteMedia,
+  onFollow,
+  onToggle,
   children,
 }: {
   post: TwitterPostProps;
@@ -20,6 +22,8 @@ export default function TwitterPost({
   photo?: ReactNode;
   quotePhoto?: ReactNode;
   quoteMedia?: ReactNode;
+  onFollow?: () => void;
+  onToggle?: (action: EngagementAction) => void;
   children?: ReactNode;
 }) {
   const showMedia = hasMedia(post);
@@ -31,7 +35,7 @@ export default function TwitterPost({
     >
       <div className={`flex w-full flex-col px-5 py-4 ${showMedia ? "h-full min-h-0" : "my-auto"}`}>
         <div className="shrink-0">
-          <TwitterPostHeader post={post} options={options} photo={photo} />
+          <TwitterPostHeader post={post} options={options} photo={photo} onFollow={onFollow} />
           <TwitterPostContent text={post.content} />
         </div>
 
@@ -56,12 +60,7 @@ export default function TwitterPost({
             />
           )}
           {options.showFooter && (
-            <TwitterPostFooter
-              replies={post.replies}
-              retweets={post.retweets}
-              likes={post.likes}
-              bookmarks={post.bookmarks}
-            />
+            <TwitterPostFooter post={post} onToggle={onToggle} />
           )}
         </div>
       </div>

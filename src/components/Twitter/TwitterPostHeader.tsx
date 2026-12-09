@@ -7,10 +7,12 @@ export default function TwitterPostHeader({
   post,
   options,
   photo,
+  onFollow,
 }: {
   post: Pick<TwitterPostProps, "name" | "username" | "isVerified" | "isFollowing">;
   options: Pick<PostDisplayOptions, "showProfilePhoto" | "showFollowButton">;
   photo?: ReactNode;
+  onFollow?: () => void;
 }) {
   return (
     <div className="flex items-center gap-3">
@@ -31,15 +33,18 @@ export default function TwitterPostHeader({
 
       <div className="ml-2 flex shrink-0 items-center gap-2">
         {options.showFollowButton && (
-          <div
-            className={`inline-flex h-6.5 items-center justify-center rounded-full px-3.5 text-[15px] leading-none font-bold whitespace-nowrap ${
+          <button
+            type="button"
+            onClick={onFollow}
+            aria-pressed={Boolean(post.isFollowing)}
+            className={`inline-flex h-6.5 cursor-pointer items-center justify-center rounded-full border px-3.5 font-[inherit] text-[15px] leading-none font-bold whitespace-nowrap select-none ${
               post.isFollowing
-                ? "border border-twitter-muted bg-transparent text-twitter-text"
-                : "bg-twitter-follow text-twitter-on-follow"
+                ? "border-twitter-muted bg-transparent text-twitter-text"
+                : "border-transparent bg-twitter-follow text-twitter-on-follow"
             }`}
           >
             {post.isFollowing ? "Following" : "Follow"}
-          </div>
+          </button>
         )}
         <div className="flex h-6.5 w-8 items-center justify-center text-twitter-muted">
           <EllipsisVerticalIcon className="h-5 w-5" />
