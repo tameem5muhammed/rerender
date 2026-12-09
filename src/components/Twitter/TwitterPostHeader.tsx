@@ -1,98 +1,50 @@
-"use client";
-
-import { useState } from "react";
-import Image from "next/image";
-import { Img, staticFile } from "remotion";
-import { TwitterPostProps } from "../../types/TwitterPost";
-import { UserIcon, CheckBadgeIcon } from "@heroicons/react/24/solid";
+import type { ReactNode } from "react";
+import { CheckBadgeIcon, UserIcon } from "@heroicons/react/24/solid";
 import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
-
-type HeaderProps = Pick<TwitterPostProps, "name" | "username" | "avatarUrl" | "isVerified"> & {
-  showProfilePhoto: boolean;
-  showFollowButton: boolean;
-  isRemotion?: boolean;
-};
+import type { PostDisplayOptions, TwitterPostProps } from "@/types/TwitterPost";
 
 export default function TwitterPostHeader({
-  name,
-  username,
-  avatarUrl,
-  isVerified,
-  showProfilePhoto,
-  showFollowButton,
-  isRemotion
-}: HeaderProps) {
-  const [isFollowing, setIsFollowing] = useState(false);
-
-  const handleFollowClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsFollowing(!isFollowing);
-  };
-
+  post,
+  options,
+  photo,
+}: {
+  post: Pick<TwitterPostProps, "name" | "username" | "isVerified" | "isFollowing">;
+  options: Pick<PostDisplayOptions, "showProfilePhoto" | "showFollowButton">;
+  photo?: ReactNode;
+}) {
   return (
-    <div className="flex items-center space-x-3">
-      
-      {/* Conditionally render the Avatar Section */}
-      {showProfilePhoto && (
-        avatarUrl ? (
-          isRemotion ? (
-            <Img
-              src={staticFile(avatarUrl.startsWith("/") ? avatarUrl.substring(1) : avatarUrl)}
-              alt={name}
-              className="w-12 h-12 rounded-full object-cover shrink-0"
-            />
-          ) : (
-            <Image
-              src={avatarUrl}
-              alt={name}
-              width={48}
-              height={48}
-              className="w-12 h-12 rounded-full object-cover shrink-0"
-            />
-          )
-        ) : (
-          <div className="w-12 h-12 rounded-full bg-twitter-border flex items-end justify-center overflow-hidden shrink-0">
-            <UserIcon className="w-11 h-11 text-twitter-muted translate-y-1.5" />
+    <div className="flex items-center gap-3">
+      {options.showProfilePhoto &&
+        (photo ?? (
+          <div className="flex h-12 w-12 shrink-0 items-end justify-center overflow-hidden rounded-full bg-twitter-border">
+            <UserIcon className="h-11 w-11 translate-y-1.5 text-twitter-muted" />
           </div>
-        )
-      )}
-      
-      {/* Name and Username Section */}
-      <div className="flex flex-col">
-        <div className="flex items-center space-x-1">
-          <h3 className="font-bold text-twitter-text text-[15px] hover:underline cursor-pointer whitespace-nowrap">{name}</h3>
-          {isVerified && (
-            <CheckBadgeIcon className="w-[18px] h-[18px] text-[#1D9BF0] shrink-0" />
-          )}
+        ))}
+
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-1">
+          <h3 className="truncate text-[15px] font-bold text-twitter-text">{post.name || "Name"}</h3>
+          {post.isVerified && <CheckBadgeIcon className="h-[18px] w-[18px] shrink-0 text-[#1D9BF0]" />}
         </div>
-        <p className="text-twitter-muted text-[15px]">@{username}</p>
+        <p className="truncate text-[15px] text-twitter-muted">@{post.username || "username"}</p>
       </div>
-      
-      {/* Action Section */}
-      <div className="ml-auto flex items-center space-x-0">
-        
-        {showFollowButton && (
-          <button 
-            onClick={handleFollowClick}
-            className={`px-4 py-1.5 rounded-full font-bold text-[15px] transition-colors border ${
-              isFollowing 
-                ? "bg-transparent text-twitter-text border-twitter-border hover:bg-twitter-border"
-                : "bg-twitter-text text-twitter-bg border-transparent hover:opacity-80"   
+
+      <div className="ml-auto flex shrink-0 items-center">
+        {options.showFollowButton && (
+          <div
+            className={`rounded-full border px-4 py-1.5 text-[15px] font-bold ${
+              post.isFollowing
+                ? "border-twitter-border bg-transparent text-twitter-text"
+                : "border-transparent bg-twitter-text text-twitter-bg"
             }`}
           >
-            {isFollowing ? "Following" : "Follow"}
-          </button>
+            {post.isFollowing ? "Following" : "Follow"}
+          </div>
         )}
-        
-        <div 
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-          className="p-1.5 rounded-full hover:text-[#1D9BF0] hover:bg-[#1D9BF0]/10 transition-colors cursor-pointer text-twitter-muted"
-        >
-          <EllipsisVerticalIcon className="w-5 h-5" />
+        <div className="p-1.5 text-twitter-muted">
+          <EllipsisVerticalIcon className="h-5 w-5" />
         </div>
       </div>
-
     </div>
   );
 }

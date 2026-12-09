@@ -1,10 +1,5 @@
-import TwitterPostControls from "@/components/Twitter/TwitterPostControls";
+import { Studio } from "@/components/studio/Studio";
 
 export default function Home() {
-
-  return (
- 
-      <TwitterPostControls />
-      
-  );
+  return <Studio />;
 }

@@ -12,7 +12,6 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "@remotion/media-utils": "^4.0.481",
-    "@remotion/player": "^4.0.481",
     "@remotion/tailwind-v4": "^4.0.477",
     "html-to-image": "^1.11.13",
     "next": "16.2.9",

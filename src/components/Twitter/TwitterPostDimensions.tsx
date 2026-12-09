@@ -1,22 +1,27 @@
-export default function AspectRatioFrame({ 
-  ratio, 
-  children 
-}: { 
-  ratio: string, 
-  children: React.ReactNode 
+import type { ReactNode, Ref } from "react";
+import { ASPECT_RATIOS, type AspectRatio } from "@/lib/aspect";
+
+export default function AspectRatioFrame({
+  ratio,
+  children,
+  ref,
+}: {
+  ratio: AspectRatio;
+  children: ReactNode;
+  ref?: Ref<HTMLDivElement>;
 }) {
-  const ratioMap: Record<string, string> = {
-    "1:1": "aspect-square",
-    "9:16": "aspect-[9/16]",
-    "4:5": "aspect-[4/5]",
-    "3:4": "aspect-[3/4]",
-  };
+  const size = ASPECT_RATIOS[ratio];
 
   return (
-    <div className={`w-full max-w-xl ${ratioMap[ratio] || "aspect-square"} bg-twitter-bg relative overflow-hidden flex items-center justify-center`}>
-      <div className="absolute inset-0 flex items-center justify-center w-full h-full">
-        {children}
-      </div>
+    <div
+      ref={ref}
+      className="relative max-w-full shrink-0 self-center overflow-hidden border border-twitter-border bg-twitter-bg shadow-2xl"
+      style={{
+        aspectRatio: `${size.w} / ${size.h}`,
+        width: `min(100%, 36rem, calc((100dvh - 12rem) * ${size.w} / ${size.h}))`,
+      }}
+    >
+      <div className="absolute inset-0">{children}</div>
     </div>
   );
 }

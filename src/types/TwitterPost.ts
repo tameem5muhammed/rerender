@@ -7,21 +7,20 @@ export interface PostDisplayOptions {
 }
 
 export interface TwitterPostProps {
-  id: string;
   name: string;
   username: string;
   avatarUrl?: string;
   content: string;
-  mediaType: 'video' | 'image' | null;
-  mediaUrl?: string;     
-  mediaUrls?: string[];  
-  posterUrl?: string; 
+  mediaType: "video" | "image" | null;
+  mediaUrl?: string;
+  mediaUrls?: string[];
   timestamp?: string;
   date?: string;
-  views?: string | number;
-  replies?: string | number;
-  retweets?: string | number;
-  likes?: string | number;
-  bookmarks?: string | number;
+  views?: string;
+  replies?: string;
+  retweets?: string;
+  likes?: string;
+  bookmarks?: string;
   isVerified?: boolean;
+  isFollowing?: boolean;
 }
